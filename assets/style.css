@@ -193,7 +193,9 @@ details[open] summary::after { transform: translateY(3px) rotate(225deg); }
 details p { max-width: 62ch; padding-bottom: 22px; color: var(--soft); }
 
 .footer { background: var(--green); color: var(--white); }
-.footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; padding-block: 40px; }
+.footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding-block: 40px; }
+.made { margin-right: auto; padding-left: 20px; border-left: 1.5px solid rgb(255 255 255 / 0.3); }
+.made svg { display: inline-block; width: 1.15em; height: 1.15em; margin-inline: 2px; vertical-align: -0.2em; fill: #ff4d58; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 
 @media (max-width: 1080px) {
@@ -225,6 +227,9 @@ details p { max-width: 62ch; padding-bottom: 22px; color: var(--soft); }
   .phone.low { margin-top: 36px; margin-bottom: 0; }
   .keep { grid-template-columns: minmax(0, 1fr); }
   .actions .btn, .way .btn { width: 100%; }
+}
+@media (max-width: 360px) {
+  .made { padding-left: 0; border-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
