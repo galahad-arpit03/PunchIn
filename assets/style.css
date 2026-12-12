@@ -19,7 +19,7 @@
   --yellow: #f5bd1f;
   --red: #c9303c;
   --done: #007f63;
-  --radius: 20px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 * { box-sizing: border-box; }
@@ -46,7 +46,8 @@ h3 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; line-heigh
 .lead { font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3rem); line-height: 1.5; color: var(--soft); text-wrap: pretty; }
 .fine { font-size: 0.9375rem; color: var(--soft); }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; border-radius: 14px; font-weight: 600; text-decoration: none; transition: background-color 0.15s, border-color 0.15s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; border-radius: 14px; font-weight: 600; text-decoration: none; transition: background-color 0.15s, border-color 0.15s, transform 0.15s var(--ease); }
+.btn:active, .scrub button:active { transform: scale(0.97); }
 .btn-yellow { background: var(--yellow); color: var(--ink); }
 .btn-yellow:hover { background: #ffcd3d; }
 .btn-ghost { border: 1.5px solid rgb(255 255 255 / 0.45); color: var(--white); }
@@ -188,14 +189,32 @@ details { border-bottom: 1px solid #bfd6cd; }
 details:first-child { border-top: 1px solid #bfd6cd; }
 summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 20px; font-size: 1.1875rem; font-weight: 600; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: 4px; border: solid var(--green); border-width: 0 2.5px 2.5px 0; transform: translateY(-3px) rotate(45deg); transition: transform 0.2s; }
-details[open] summary::after { transform: translateY(3px) rotate(225deg); }
+summary::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: 4px; border: solid var(--green); border-width: 0 2.5px 2.5px 0; transform: translateY(-3px) rotate(45deg); transition: transform 0.3s var(--ease); }
+details[open]:not(.closing) summary::after { transform: translateY(3px) rotate(225deg); }
+summary:hover { color: var(--green); }
 details p { max-width: 62ch; padding-bottom: 22px; color: var(--soft); }
 
 .footer { background: var(--green); color: var(--white); }
 .footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding-block: 40px; }
 .made { margin-right: auto; padding-left: 20px; border-left: 1.5px solid rgb(255 255 255 / 0.3); }
 .foot-links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+
+/* Movement. main.js adds .wait only to parts further down the page, so nothing is hidden without it. */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+.hero-copy > * { animation: rise 0.6s var(--ease) backwards; }
+.hero-copy > :nth-child(2) { animation-delay: 0.08s; }
+.hero-copy > :nth-child(3) { animation-delay: 0.16s; }
+.hero-copy > :nth-child(4) { animation-delay: 0.24s; }
+
+.day-bar { clip-path: inset(0 0 0 0 round 18px); transition: clip-path 1.2s cubic-bezier(0.5, 0, 0.2, 1); }
+.day.wait .day-bar { clip-path: inset(0 100% 0 0 round 18px); }
+.tones li { position: relative; border-top-color: transparent; }
+.tones li::before { content: ""; position: absolute; inset: -6px 0 auto; height: 6px; background: var(--c); transform-origin: left; transition: transform 0.5s var(--ease) calc(var(--i, 0) * 0.12s); }
+.tones.wait li::before { transform: scaleX(0); }
+
+.phones .phone, .rail figure { transition: opacity 0.6s var(--ease), transform 0.7s var(--ease); transition-delay: calc(var(--i, 0) * 0.1s); }
+.phones.wait .phone, .rail.wait figure { opacity: 0; transform: translateY(40px); }
+.day.wait .day-bar, .tones.wait li::before, .phones.wait .phone, .rail.wait figure { transition: none; }
 
 @media (max-width: 1080px) {
   .hero-grid { grid-template-columns: minmax(0, 1fr); }
@@ -232,5 +251,9 @@ details p { max-width: 62ch; padding-bottom: 22px; color: var(--soft); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@media print {
+  .phones.wait .phone, .rail.wait figure { opacity: 1; transform: none; }
+  .day.wait .day-bar { clip-path: none; }
 }

@@ -138,6 +138,67 @@
     seen.observe($('stage'));
   }
 
+  /* ---------- Movement ---------- */
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Parts below the first screen come in once, as they're reached.
+  if (!calm.matches && 'IntersectionObserver' in window) {
+    const total = $('total');
+    const countUp = () => {
+      const began = performance.now();
+      const step = (ms) => {
+        const k = Math.min(1, Math.max(0, (ms - began) / 1200));
+        total.textContent = length(Math.round((LAST_OUT - FIRST_IN) * (1 - (1 - k) ** 3)));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const arrive = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        arrive.unobserve(target);
+        target.classList.remove('wait');
+        if (target.contains(total)) countUp();
+      }
+    }, { threshold: 0.2 });
+    for (const part of document.querySelectorAll('.day, .tones, .phones, .rail')) {
+      [...part.children].forEach((child, i) => child.style.setProperty('--i', i));
+      if (part.getBoundingClientRect().top < innerHeight) continue;
+      part.classList.add('wait');
+      arrive.observe(part);
+    }
+  }
+
+  // Questions open and close smoothly. A second click part-way turns it around.
+  for (const item of document.querySelectorAll('details')) {
+    const summary = item.querySelector('summary');
+    const answer = item.querySelector('p');
+    let moving = null;
+    summary.addEventListener('click', (event) => {
+      if (calm.matches || !item.animate) return; // the browser opens it at once
+      event.preventDefault();
+      const opening = !item.open || item.classList.contains('closing');
+      const from = item.offsetHeight;
+      if (moving) moving.cancel();
+      item.open = true;
+      item.classList.toggle('closing', !opening);
+      const edges = item.offsetHeight - item.clientHeight;
+      const to = opening ? item.offsetHeight : summary.offsetHeight + edges;
+      const timing = { duration: opening ? 320 : 240, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' };
+      item.style.overflow = 'hidden';
+      if (opening) answer.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], timing);
+      const run = item.animate({ height: [`${from}px`, `${to}px`] }, timing);
+      moving = run;
+      run.onfinish = () => {
+        if (!opening) item.open = false;
+        item.classList.remove('closing');
+        item.style.overflow = '';
+        moving = null;
+      };
+    });
+  }
+
   /* ---------- Copy the setup commands ---------- */
 
   const copy = $('copy');
