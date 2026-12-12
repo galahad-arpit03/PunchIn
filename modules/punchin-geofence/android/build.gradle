@@ -1,0 +1,25 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.punchin.geofence'
+version = '0.1.0'
+
+android {
+  namespace "com.punchin.geofence"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+dependencies {
+  // Google's geofencing: Android tells us when the phone crosses the office boundary, even with the app closed.
+  implementation "com.google.android.gms:play-services-location:21.4.0"
+  // Sends punches when there's a connection, and retries if there isn't.
+  implementation "androidx.work:work-runtime-ktx:2.12.0"
+}

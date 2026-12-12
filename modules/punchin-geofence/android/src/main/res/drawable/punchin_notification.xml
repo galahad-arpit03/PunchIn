@@ -1,0 +1,10 @@
+<!-- The P-clock mark, white on transparent, for the status bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp" android:height="24dp" android:viewportWidth="1024" android:viewportHeight="1024">
+  <path android:strokeColor="#FFFFFF" android:strokeWidth="110" android:strokeLineCap="round"
+    android:pathData="M336,430 L336,820" />
+  <path android:strokeColor="#FFFFFF" android:strokeWidth="110"
+    android:pathData="M336,430 A184,184 0 1,1 704,430 A184,184 0 1,1 336,430" />
+  <path android:strokeColor="#FFFFFF" android:strokeWidth="60" android:strokeLineCap="round" android:strokeLineJoin="round"
+    android:pathData="M520,350 L520,434 L578,470" />
+</vector>
