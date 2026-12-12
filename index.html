@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PunchIn: office attendance that records itself</title>
+  <meta name="description" content="Free, open source attendance for Android. Walk into the office and you're punched in. Leave, and you're punched out. No card readers and no office Wi-Fi.">
+  <meta name="theme-color" content="#00664F">
+  <link rel="canonical" href="https://galahad-arpit03.github.io/PunchIn/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PunchIn: office attendance that records itself">
+  <meta property="og:description" content="Walk into the office and you're punched in. Leave, and you're punched out. Free and open source, for Android.">
+  <meta property="og:url" content="https://galahad-arpit03.github.io/PunchIn/">
+  <meta property="og:image" content="https://galahad-arpit03.github.io/PunchIn/assets/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="preload" href="assets/fonts/figtree-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+  <nav class="nav wrap" aria-label="Main">
+    <a class="brand" href="#top" id="top">
+      <svg viewBox="0 0 1024 1024" fill="none" stroke-linecap="round" aria-hidden="true">
+        <path d="M328 414V794" stroke="#fff" stroke-width="100"/>
+        <circle cx="512" cy="414" r="184" stroke="#fff" stroke-width="100"/>
+        <path d="M512 334V418L570 454" stroke="#F5BD1F" stroke-width="54" stroke-linejoin="round"/>
+      </svg>
+      PunchIn
+    </a>
+    <div class="nav-links">
+      <a href="#counting">How it counts</a>
+      <a href="#screens">Screens</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#questions">Questions</a>
+    </div>
+    <a class="nav-cta" href="#get">Get the app</a>
+  </nav>
+
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Walk in.<br>You’re punched&nbsp;in.</h1>
+      <p class="lead">PunchIn records office attendance by itself. Arrive, and it starts your day. Leave, and it ends it. The app can stay closed in your pocket.</p>
+      <div class="actions">
+        <a class="btn btn-yellow" href="https://github.com/galahad-arpit03/PunchIn/releases/tag/v1.0.0">Download for Android</a>
+        <a class="btn btn-ghost" href="https://github.com/galahad-arpit03/PunchIn">View the code</a>
+      </div>
+      <p class="fine">Free and open source. Android 7 and later.</p>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="map" aria-hidden="true">
+        <svg viewBox="0 0 360 460" preserveAspectRatio="xMidYMid slice">
+          <g class="blocks">
+            <rect x="-60" y="-20" width="136" height="92" rx="6"/>
+            <rect x="-60" y="104" width="136" height="220" rx="6"/>
+            <rect x="-60" y="356" width="136" height="140" rx="6"/>
+            <rect x="108" y="-20" width="56" height="92" rx="6"/>
+            <rect x="108" y="104" width="56" height="220" rx="6"/>
+            <rect x="108" y="356" width="56" height="140" rx="6"/>
+            <rect x="196" y="-20" width="58" height="92" rx="6"/>
+            <rect x="196" y="104" width="58" height="220" rx="6"/>
+            <rect x="196" y="356" width="58" height="140" rx="6"/>
+            <rect x="286" y="-20" width="130" height="92" rx="6"/>
+            <rect x="286" y="104" width="130" height="220" rx="6"/>
+            <rect x="286" y="356" width="130" height="140" rx="6"/>
+          </g>
+          <circle class="ring-out" cx="180" cy="190" r="111"/>
+          <circle class="ring-in" id="ringIn" cx="180" cy="190" r="74"/>
+          <path class="route" d="M92 378V340H180V190M180 340H270"/>
+          <rect class="office" x="158" y="166" width="44" height="48" rx="6"/>
+          <path class="office-win" d="M168 179h8M184 179h8M168 190h8M184 190h8M176 214v-12h8v12"/>
+          <text x="180" y="97" class="lbl">150 m</text>
+          <text x="180" y="133" class="lbl">100 m</text>
+          <text x="270" y="372" class="lbl">Lunch</text>
+          <circle class="dot-halo" id="halo" cx="180" cy="190" r="17"/>
+          <circle class="dot" id="dot" cx="180" cy="190" r="8"/>
+        </svg>
+      </div>
+
+      <!-- A copy of the app's Today screen, so it stays sharp and can follow the slider. -->
+      <div class="sim" id="sim" data-tone="working" aria-hidden="true">
+        <div class="sim-note" id="note"><b id="noteTitle">Punched in automatically at 8:58 AM</b><span id="noteText">You’ve reached Head office.</span></div>
+        <div class="sim-hi">Hi, Aarav</div>
+        <div class="sim-date">Monday, 14 December</div>
+        <div class="sim-ring">
+          <svg viewBox="0 0 248 248"><circle class="track" cx="124" cy="124" r="116"/><circle class="bar" id="bar" cx="124" cy="124" r="116" pathLength="100" stroke-dasharray="19 100" transform="rotate(-90 124 124)"/></svg>
+          <div><span id="simStatus">You’re in</span><strong id="simTime">1h 40m</strong><small id="simLeft">7h 20m to go</small></div>
+        </div>
+        <div class="sim-btn" id="simBtn">Punch out</div>
+        <div class="sim-cap" id="simCap">You’re at Head office</div>
+        <div class="sim-list">
+          <div><span>First in</span><i id="simFirst">8:58 AM</i></div>
+          <div><span>Full day at</span><i id="simFull">5:58 PM</i></div>
+        </div>
+      </div>
+
+      <div class="scrub">
+        <button type="button" id="play" aria-label="Play the day">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M8 5v14l11-7z"/></svg>
+        </button>
+        <label class="scrub-main">
+          <span class="scrub-top"><output id="clock">10:38 AM</output><span id="story">At work. Yellow means the day isn’t full yet.</span></span>
+          <input type="range" id="time" min="510" max="1130" value="638" step="1" aria-label="Time of day" aria-describedby="story" aria-valuetext="10:38 AM">
+        </label>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="wrap section" id="counting">
+    <div class="split">
+      <h2>First in to last out. That’s the day.</h2>
+      <p class="lead">No timesheets, and no “did you punch out?” reminders. Step out for lunch or a meeting and the day carries on when you’re back. Nine hours makes a full day, and the admin can change that.</p>
+    </div>
+
+    <figure class="day">
+      <div class="day-bar" role="img" aria-label="A day from 8:58 AM to 6:20 PM with a lunch break from 1:10 to 1:52 PM. The total is 9 hours 22 minutes, a full day.">
+        <span class="seg" style="--w:252"><b>8:58 AM</b></span>
+        <span class="seg gap" style="--w:42"><em>Lunch</em></span>
+        <span class="seg" style="--w:268"><b class="end">6:20 PM</b></span>
+      </div>
+      <figcaption><strong>9h 22m</strong> Full day, lunch included</figcaption>
+    </figure>
+
+    <ul class="tones">
+      <li style="--c:#5F6F6A"><b>Grey</b>Not punched in yet</li>
+      <li style="--c:#F5BD1F"><b>Yellow</b>At work, under 9 hours</li>
+      <li style="--c:#C9303C"><b>Red</b>Out before 9 hours</li>
+      <li style="--c:#007F63"><b>Green</b>9 hours reached</li>
+    </ul>
+  </section>
+
+  <section class="tint" id="screens">
+    <div class="wrap section feature">
+      <div class="feature-copy">
+        <h2>For everyone at work</h2>
+        <dl>
+          <dt>Nothing to remember</dt>
+          <dd>Stay at the office for three minutes and you’re in, timed from when you arrived. Walking past doesn’t count.</dd>
+          <dt>No signal, no problem</dt>
+          <dd>Automatic punches wait on the phone and go out later with the right time.</dd>
+          <dt>A button when you want one</dt>
+          <dd>Punch in or out yourself any time you’re near the office.</dd>
+          <dt>Working from home?</dt>
+          <dd>One switch marks the day. No times are shown for it.</dd>
+        </dl>
+      </div>
+      <div class="phones two">
+        <div class="phone"><img src="assets/screens/today.webp" width="780" height="1688" loading="lazy" alt="Today screen: 2 hours 38 minutes worked, with 6 hours 22 minutes to go"></div>
+        <div class="phone low"><img src="assets/screens/calendar.webp" width="780" height="1688" loading="lazy" alt="Month calendar marking full days, half days and work from home"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="split">
+      <h2>For the person who runs the office</h2>
+      <p class="lead">See who’s in right now, fix a missed punch with one tap, and open the month when it’s time for payroll.</p>
+    </div>
+    <div class="rail" tabindex="0" role="region" aria-label="Admin screens">
+      <figure><div class="phone"><img src="assets/screens/admin.webp" width="780" height="1688" loading="lazy" alt="Admin home: 5 of 8 people in the office now, 1 working from home"></div><figcaption><b>Who’s in</b>In, left, working from home or not in yet</figcaption></figure>
+      <figure><div class="phone"><img src="assets/screens/requests.webp" width="780" height="1688" loading="lazy" alt="Two correction requests with Reject and Approve buttons"></div><figcaption><b>Corrections</b>Forgot your phone? Ask, and the admin approves</figcaption></figure>
+      <figure><div class="phone"><img src="assets/screens/report.webp" width="780" height="1688" loading="lazy" alt="Monthly report counting each person's full, half, work from home, incomplete and absent days"></div><figcaption><b>The month</b>Every person’s days on one screen</figcaption></figure>
+      <figure><div class="phone"><img src="assets/screens/office.webp" width="780" height="1688" loading="lazy" alt="Office location screen with coordinates and two adjustable circles"></div><figcaption><b>Your office</b>Stand in it and tap once, or paste coordinates</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="privacy" id="privacy">
+    <div class="wrap section">
+      <div class="split">
+        <h2>It knows you arrived. It doesn’t follow you around.</h2>
+        <p class="lead">Android watches for the office and wakes PunchIn when you arrive or leave. Your position is sent only with a punch, to check the distance.</p>
+      </div>
+      <div class="keep">
+        <div><h3>Kept</h3><ul><li>Time of each punch</li><li>Distance from the office</li><li>How accurate the GPS was</li></ul></div>
+        <div><h3>Used once, not kept</h3><ul><li>Your exact position when you punch</li></ul></div>
+        <div><h3>Never collected</h3><ul><li>Your route</li><li>Where you go after work</li></ul></div>
+      </div>
+      <p class="fine">You see only your own attendance. Your admin sees only your company’s. The database enforces both, and the server checks every punch.</p>
+    </div>
+  </section>
+
+  <section class="wrap section" id="get">
+    <h2>Two ways to use it</h2>
+    <div class="ways">
+      <article class="way">
+        <h3>Install the app</h3>
+        <p>The quickest way to try PunchIn.</p>
+        <ol>
+          <li>Open the release page on your Android phone and download <b>PunchIn-1.0.0.apk</b>.</li>
+          <li>Open the file. Android asks you to allow the install the first time.</li>
+          <li>Set up a company, or join one with its code.</li>
+          <li>Employees: in <b>Profile → Automatic punching</b>, allow location all the time.</li>
+        </ol>
+        <p class="note">Accounts and attendance in this version are stored on the project maintainer’s server, with no promise of uptime or backups.</p>
+        <a class="btn btn-green" href="https://github.com/galahad-arpit03/PunchIn/releases/tag/v1.0.0">Download for Android</a>
+      </article>
+      <article class="way">
+        <h3>Run your own</h3>
+        <p>Best for a real team. The data stays in your own Supabase account.</p>
+        <div class="code">
+          <button type="button" id="copy">Copy</button>
+          <pre><code id="cmds">git clone https://github.com/galahad-arpit03/PunchIn.git
+cd PunchIn && npm install
+npx supabase login
+npx supabase link --project-ref YOUR_PROJECT_REF
+npx supabase db push --remote</code></pre>
+        </div>
+        <p>Then add your project’s settings and build the app. The guide covers every step, including signing.</p>
+        <a class="btn btn-line" href="https://github.com/galahad-arpit03/PunchIn#set-it-up">Read the setup guide</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="tint" id="questions">
+    <div class="wrap section faq">
+      <h2>Questions</h2>
+      <div>
+        <details><summary>Does it drain the battery?</summary><p>PunchIn doesn’t keep GPS running in the background. It uses Android’s own geofencing, through Google Play services, which wakes the app when you cross the office boundary.</p></details>
+        <details><summary>What if I leave for a few minutes?</summary><p>Going more than 150 m away punches you out, and coming back punches you in again. The day still runs from your first punch-in to your last punch-out, so short trips don’t reduce it.</p></details>
+        <details><summary>Can someone punch in from home?</summary><p>The server refuses punches made away from the office and locations that Android reports as fake. Someone determined, with a modified phone, could still get around that, so treat PunchIn as a good record rather than proof.</p></details>
+        <details><summary>Why didn’t it punch me in?</summary><p>Open Profile → Automatic punching and finish every step there. On Xiaomi, Oppo, Vivo, Realme and OnePlus phones, also allow PunchIn to autostart in the phone’s settings. Android can also take a few minutes to notice that you’ve arrived or left.</p></details>
+        <details><summary>Is there an iPhone version?</summary><p>Not yet. It’s a good place to contribute if you know iOS.</p></details>
+        <details><summary>What can’t it do yet?</summary><p>It handles one office and one admin per company, times are set up for India, and shifts can’t cross midnight. The full list is in the <a href="https://github.com/galahad-arpit03/PunchIn#limitations">README</a>.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 1024 1024" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M328 414V794" stroke="#fff" stroke-width="100"/><circle cx="512" cy="414" r="184" stroke="#fff" stroke-width="100"/><path d="M512 334V418L570 454" stroke="#F5BD1F" stroke-width="54" stroke-linejoin="round"/></svg>
+      PunchIn
+    </a>
+    <div class="foot-links">
+      <a href="https://github.com/galahad-arpit03/PunchIn">Code</a>
+      <a href="https://github.com/galahad-arpit03/PunchIn/releases">Releases</a>
+      <a href="https://github.com/galahad-arpit03/PunchIn/issues">Report a problem</a>
+      <a href="https://github.com/galahad-arpit03/PunchIn/blob/main/LICENSE">MIT License</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/main.js"></script>
+</body>
+</html>
