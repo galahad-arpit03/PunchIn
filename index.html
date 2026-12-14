@@ -34,10 +34,11 @@
     <div class="nav-links">
       <a href="#counting">How it counts</a>
       <a href="#screens">Screens</a>
+      <a href="#who">One phone each</a>
       <a href="#privacy">Privacy</a>
       <a href="#questions">Questions</a>
     </div>
-    <a class="nav-cta" href="https://github.com/galahad-arpit03/PunchIn/releases/tag/v1.0.0">Get the app</a>
+    <a class="nav-cta" href="https://github.com/galahad-arpit03/PunchIn/releases/latest">Get the app</a>
   </nav>
 
   <div class="wrap hero-grid">
@@ -45,7 +46,7 @@
       <h1>Walk in.<br>You’re punched&nbsp;in.</h1>
       <p class="lead">PunchIn records office attendance by itself. Arrive, and it starts your day. Leave, and it ends it. The app can stay closed in your pocket.</p>
       <div class="actions">
-        <a class="btn btn-yellow" href="https://github.com/galahad-arpit03/PunchIn/releases/tag/v1.0.0">Download for Android</a>
+        <a class="btn btn-yellow" href="https://github.com/galahad-arpit03/PunchIn/releases/latest">Download for Android</a>
         <a class="btn btn-ghost" href="https://github.com/galahad-arpit03/PunchIn">View the code</a>
       </div>
       <p class="fine">Free and open source. Android 7 and later.</p>
@@ -83,7 +84,7 @@
 
       <!-- A copy of the app's Today screen, so it stays sharp and can follow the slider. -->
       <div class="sim" id="sim" data-tone="working" aria-hidden="true">
-        <div class="sim-note" id="note"><b id="noteTitle">Punched in automatically at 8:58 AM</b><span id="noteText">You’ve reached Head office.</span></div>
+        <div class="sim-note" id="note"><b id="noteTitle">Confirm you’re at Head office</b><span id="noteText">Punched in at 8:58 AM. Open PunchIn within 30 minutes to confirm.</span></div>
         <div class="sim-hi">Hi, Arpit</div>
         <div class="sim-date">Monday, 14 December</div>
         <div class="sim-ring">
@@ -145,9 +146,9 @@
           <dt>No signal, no problem</dt>
           <dd>Automatic punches wait on the phone and go out later with the right time.</dd>
           <dt>A button when you want one</dt>
-          <dd>Punch in or out yourself any time you’re near the office.</dd>
+          <dd>Punch in or out yourself any time you’re near the office, with your fingerprint or face.</dd>
           <dt>Working from home?</dt>
-          <dd>One switch marks the day. No times are shown for it.</dd>
+          <dd>Ask with one tap, for today or a day ahead. It counts once your admin approves.</dd>
         </dl>
       </div>
       <div class="phones two">
@@ -157,14 +158,36 @@
     </div>
   </section>
 
+  <section class="who" id="who">
+    <div class="wrap section who-grid">
+      <div class="phones"><div class="phone"><img src="assets/screens/confirm.webp" width="780" height="1688" loading="lazy" alt="Today screen asking the employee to confirm an automatic punch-in at 8:58 AM, with a Confirm button"></div></div>
+      <div>
+        <h2>No punching in for a friend</h2>
+        <p class="lead">Your attendance is tied to your own phone, and your fingerprint or face.</p>
+        <dl>
+          <dt>One phone each</dt>
+          <dd>The first phone you set up becomes yours, and only it can punch for you. Logging in somewhere else doesn’t change that.</dd>
+          <dt>Confirm you’ve arrived</dt>
+          <dd>After the day’s first automatic punch-in, you have 30 minutes to confirm with your fingerprint or face. Coming back from lunch doesn’t ask again.</dd>
+          <dt>Missed it? Your admin decides</dt>
+          <dd>The punch still counts unless your admin rejects it.</dd>
+          <dt>New phone, or a new fingerprint</dt>
+          <dd>Your admin approves the change first. They’re told if a colleague already uses that phone.</dd>
+          <dt>No fingerprint or face unlock?</dt>
+          <dd>Your admin can allow your phone’s PIN, just for you.</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
   <section class="wrap section">
     <div class="split">
       <h2>For the person who runs the office</h2>
-      <p class="lead">See who’s in right now, fix a missed punch with one tap, and open the month when it’s time for payroll.</p>
+      <p class="lead">See who’s in right now, answer every request in one place, and open the month when it’s time for payroll.</p>
     </div>
     <div class="rail" tabindex="0" role="region" aria-label="Admin screens">
       <figure><div class="phone"><img src="assets/screens/admin.webp" width="780" height="1688" loading="lazy" alt="Admin home: 5 of 8 people in the office now, 1 working from home"></div><figcaption><b>Who’s in</b>In, left, working from home or not in yet</figcaption></figure>
-      <figure><div class="phone"><img src="assets/screens/requests.webp" width="780" height="1688" loading="lazy" alt="Two correction requests with Reject and Approve buttons"></div><figcaption><b>Corrections</b>Forgot your phone? Ask, and the admin approves</figcaption></figure>
+      <figure><div class="phone"><img src="assets/screens/requests.webp" width="780" height="1688" loading="lazy" alt="Requests screen with an unconfirmed arrival, a phone change and a work from home day, each with Reject and Approve buttons"></div><figcaption><b>Requests</b>Arrivals, phones, work from home, missed punches and new people</figcaption></figure>
       <figure><div class="phone"><img src="assets/screens/report.webp" width="780" height="1688" loading="lazy" alt="Monthly report counting each person's full, half, work from home, incomplete and absent days"></div><figcaption><b>The month</b>Every person’s days on one screen</figcaption></figure>
       <figure><div class="phone"><img src="assets/screens/office.webp" width="780" height="1688" loading="lazy" alt="Office location screen with coordinates and two adjustable circles"></div><figcaption><b>Your office</b>Stand in it and tap once, or paste coordinates</figcaption></figure>
     </div>
@@ -177,11 +200,11 @@
         <p class="lead">Android watches for the office and wakes PunchIn when you arrive or leave. Your position is sent only with a punch, to check the distance.</p>
       </div>
       <div class="keep">
-        <div><h3>Kept</h3><ul><li>Time of each punch</li><li>Distance from the office</li><li>How accurate the GPS was</li></ul></div>
+        <div><h3>Kept</h3><ul><li>Time of each punch</li><li>Distance from the office</li><li>How accurate the GPS was</li><li>Your phone’s model and Android ID</li></ul></div>
         <div><h3>Used once, not kept</h3><ul><li>Your exact position when you punch</li></ul></div>
-        <div><h3>Never collected</h3><ul><li>Your route</li><li>Where you go after work</li></ul></div>
+        <div><h3>Never collected</h3><ul><li>Your route</li><li>Where you go after work</li><li>Your fingerprint or face. Android checks it on your phone</li></ul></div>
       </div>
-      <p class="fine">You see only your own attendance. Your admin sees only your company’s. The database enforces both, and the server checks every punch.</p>
+      <p class="fine">You see only your own attendance. Your admin sees only your company’s. The database enforces both, and the server checks every punch. <a href="privacy.html">Read the privacy policy</a></p>
     </div>
   </section>
 
@@ -192,13 +215,13 @@
         <h3>Install the app</h3>
         <p>The quickest way to try PunchIn.</p>
         <ol>
-          <li>Open the release page on your Android phone and download <b>PunchIn-1.0.0.apk</b>.</li>
+          <li>Open the release page on your Android phone and download the <b>PunchIn APK</b>.</li>
           <li>Open the file. Android asks you to allow the install the first time.</li>
           <li>Set up a company, or join one with its code.</li>
-          <li>Employees: in <b>Profile → Automatic punching</b>, allow location all the time.</li>
+          <li>Employees: tap <b>Set up this phone</b> on the Today screen. Then, in <b>Profile → Automatic punching</b>, allow location all the time.</li>
         </ol>
-        <p class="note">Accounts and attendance in this version are stored on the project maintainer’s server, with no promise of uptime or backups.</p>
-        <a class="btn btn-green" href="https://github.com/galahad-arpit03/PunchIn/releases/tag/v1.0.0">Download for Android</a>
+        <p class="note">Accounts and attendance in this version are stored on the project maintainer’s server, with no promise of uptime or backups. See the <a href="terms.html">terms</a> and <a href="privacy.html">privacy policy</a>.</p>
+        <a class="btn btn-green" href="https://github.com/galahad-arpit03/PunchIn/releases/latest">Download for Android</a>
       </article>
       <article class="way">
         <h3>Run your own</h3>
@@ -223,7 +246,8 @@ npx supabase db push --remote</code></pre>
       <div>
         <details><summary>Does it drain the battery?</summary><p>PunchIn doesn’t keep GPS running in the background. It uses Android’s own geofencing, through Google Play services, which wakes the app when you cross the office boundary.</p></details>
         <details><summary>What if I leave for a few minutes?</summary><p>Going more than 150 m away punches you out, and coming back punches you in again. The day still runs from your first punch-in to your last punch-out, so short trips don’t reduce it.</p></details>
-        <details><summary>Can someone punch in from home?</summary><p>The server refuses punches made away from the office and locations that Android reports as fake. Someone determined, with a modified phone, could still get around that, so treat PunchIn as a good record rather than proof.</p></details>
+        <details><summary>Can someone punch in from home?</summary><p>The server refuses punches made away from the office, from a phone that isn’t registered, and from locations that Android reports as fake. Someone determined, with a modified phone, could still get around that, so treat PunchIn as a good record rather than proof.</p></details>
+        <details><summary>What if I change or lose my phone?</summary><p>Log in on the new phone and tap Request phone change on the Today screen. Once your admin approves it, the new phone can punch and the old one can’t. Reinstalling the app or adding a fingerprint needs approval too.</p></details>
         <details><summary>Why didn’t it punch me in?</summary><p>Open Profile → Automatic punching and finish every step there. On Xiaomi, Oppo, Vivo, Realme and OnePlus phones, also allow PunchIn to autostart in the phone’s settings. Android can also take a few minutes to notice that you’ve arrived or left.</p></details>
         <details><summary>Is there an iPhone version?</summary><p>Not yet. It’s a good place to contribute if you know iOS.</p></details>
         <details><summary>What can’t it do yet?</summary><p>It handles one office and one admin per company, times are set up for India, and shifts can’t cross midnight. The full list is in the <a href="https://github.com/galahad-arpit03/PunchIn#limitations">README</a>.</p></details>
@@ -242,7 +266,9 @@ npx supabase db push --remote</code></pre>
     <div class="foot-links">
       <a href="https://github.com/galahad-arpit03/PunchIn">Code</a>
       <a href="https://github.com/galahad-arpit03/PunchIn/releases">Releases</a>
-      <a href="https://github.com/galahad-arpit03/PunchIn/issues">Report a problem</a>
+      <a href="contact.html">Report a problem</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
       <a href="https://github.com/galahad-arpit03/PunchIn/blob/main/LICENSE">MIT License</a>
     </div>
   </div>

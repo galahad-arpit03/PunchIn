@@ -41,6 +41,7 @@
   function storyAt(t) {
     if (t < FIRST_IN) return 'On the way. Nothing is recorded yet.';
     if (t < FIRST_IN + STAY) return 'Inside the 100 m circle. After three minutes, it counts.';
+    if (t < FIRST_IN + STAY + 14) return 'Punched in. Confirm it’s you with a fingerprint or face.';
     if (t < LUNCH_OUT) return 'At work. Yellow means the day isn’t full yet.';
     if (t < LUNCH_IN + STAY) return 'Out for lunch, past 150 m, so you’re punched out. Red means under 9 hours.';
     if (t < FIRST_IN + FULL_DAY) return 'Back at work. The day still counts from 8:58 AM.';
@@ -50,7 +51,7 @@
 
   // Notifications stay up for a short while after each automatic punch.
   const NOTES = [
-    [FIRST_IN + STAY, `Punched in automatically at ${clock(FIRST_IN)}`, 'You’ve reached Head office.'],
+    [FIRST_IN + STAY, 'Confirm you’re at Head office', `Punched in at ${clock(FIRST_IN)}. Open PunchIn within 30 minutes to confirm.`],
     [LUNCH_OUT, `Punched out automatically at ${clock(LUNCH_OUT)}`, 'You’ve left Head office.'],
     [LUNCH_IN + STAY, `Punched in automatically at ${clock(LUNCH_IN)}`, 'You’ve reached Head office.'],
     [LAST_OUT, `Punched out automatically at ${clock(LAST_OUT)}`, 'You’ve left Head office.'],
