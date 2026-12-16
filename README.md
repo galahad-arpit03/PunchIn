@@ -19,7 +19,15 @@
 
 PunchIn uses the phone's location, so there are no card readers, fingerprint machines or office Wi-Fi to set up. An admin enters the office coordinates, employees join with a company code, and attendance records itself. You run it on your own [Supabase](https://supabase.com) project, so the data stays in your account.
 
-**Contents:** [Features](#features) · [How it works](#how-it-works) · [Set it up](#set-it-up) · [Using the app](#using-the-app) · [Privacy and security](#privacy-and-security) · [Limitations](#limitations) · [Troubleshooting](#troubleshooting) · [Development](#development) · [Contributing](#contributing)
+**Contents:** [Download](#download) · [Features](#features) · [How it works](#how-it-works) · [Set it up](#set-it-up) · [Using the app](#using-the-app) · [Privacy and security](#privacy-and-security) · [Limitations](#limitations) · [Troubleshooting](#troubleshooting) · [Development](#development) · [Contributing](#contributing)
+
+## Download
+
+**[Download PunchIn 1.1.0 for Android](https://github.com/galahad-arpit03/PunchIn/releases/download/v1.1.0/PunchIn-1.1.0.apk)** (APK, 51 MB). It needs Android 7.0 or later with Google Play services. See the [release notes](https://github.com/galahad-arpit03/PunchIn/releases/tag/v1.1.0) for what's new, and [`SHA256SUMS.txt`](https://github.com/galahad-arpit03/PunchIn/releases/download/v1.1.0/SHA256SUMS.txt) to check the file.
+
+Open the APK on the phone and allow the install when Android asks. It installs over 1.0.0, which can no longer punch. After updating, employees tap **Set up this phone** once on the Today screen.
+
+This APK stores accounts and attendance in a database run by this project's maintainer, with no guarantee of uptime or backups. To keep the data in your own account, [set it up yourself](#set-it-up).
 
 ## Features
 
