@@ -23,9 +23,9 @@ PunchIn uses the phone's location, so there are no card readers, fingerprint mac
 
 ## Download
 
-**[Download PunchIn 1.1.0 for Android](https://github.com/galahad-arpit03/PunchIn/releases/download/v1.1.0/PunchIn-1.1.0.apk)** (APK, 51 MB). It needs Android 7.0 or later with Google Play services. See the [release notes](https://github.com/galahad-arpit03/PunchIn/releases/tag/v1.1.0) for what's new, and [`SHA256SUMS.txt`](https://github.com/galahad-arpit03/PunchIn/releases/download/v1.1.0/SHA256SUMS.txt) to check the file.
+**[Download the latest PunchIn for Android](https://github.com/galahad-arpit03/PunchIn/releases/latest/download/PunchIn.apk)** (APK). It needs Android 7.0 or later with Google Play services. See the [release notes](https://github.com/galahad-arpit03/PunchIn/releases/latest) for what's new, and [`SHA256SUMS.txt`](https://github.com/galahad-arpit03/PunchIn/releases/latest/download/SHA256SUMS.txt) to check the file.
 
-Open the APK on the phone and allow the install when Android asks. It installs over 1.0.0, which can no longer punch. After updating, employees tap **Set up this phone** once on the Today screen.
+Open the APK on the phone and allow the install when Android asks. It installs over an older version. Anyone updating from 1.0.0, which can no longer punch, taps **Set up this phone** once on the Today screen.
 
 This APK stores accounts and attendance in a database run by this project's maintainer, with no guarantee of uptime or backups. To keep the data in your own account, [set it up yourself](#set-it-up).
 
@@ -162,6 +162,8 @@ PUNCHIN_KEY_PASSWORD=your-password
 ```
 
 Back up the keystore and password. Updates must be signed with the same key, or everyone has to uninstall the app first. Raise `versionCode` in `app.json` for each release.
+
+When you publish a release on GitHub, attach the APK twice: once as `PunchIn-<version>.apk`, and once as `PunchIn.apk`. The download links in this README and on the website point to `releases/latest/download/PunchIn.apk`, so they always give the newest release, but only if that file is attached to it.
 
 ### Updating an existing installation
 
