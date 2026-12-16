@@ -60,6 +60,13 @@ test('a work from home mark decides the day, even with punches', () => {
   assert.equal(dayTone(summarizeDay([p('in', 9)], rules, { ...today, wfh: true }, at(10))), 'wfh');
 });
 
+test('an arrival the admin rejected is not counted, one still waiting is', () => {
+  const auto = (review: 'waiting' | 'rejected') => ({ ...p('in', 9), review });
+  assert.equal(summarizeDay([auto('rejected')], rules, past, 0).status, 'absent');
+  assert.equal(summarizeDay([auto('rejected'), p('in', 11), p('out', 18)], rules, past, 0).firstIn, at(11));
+  assert.equal(summarizeDay([auto('waiting'), p('out', 18)], rules, past, 0).status, 'full');
+});
+
 test('drift between the two boundaries never changes the state', () => {
   assert.equal(isInsideZone(true, 130, office), true);
   assert.equal(isInsideZone(false, 130, office), false);

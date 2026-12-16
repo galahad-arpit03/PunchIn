@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { PhoneNotice } from '@/components/phone-notice';
 import { Button, Group, Icon, Notice, Row, Screen, Section, T } from '@/components/ui';
 import { useBusy, useStore } from '@/data/store';
 import { isOn, turnOnLocationAccuracy, askBattery, askLocationAlways, askNotifications, autoPunchAvailable, syncAutoPunch, useReadiness } from '@/lib/autopunch';
@@ -20,7 +21,7 @@ function Step({ done, title, detail, action, onPress, first, busy }: {
 }
 
 export default function AutoPunch() {
-  const { me, office, notify } = useStore();
+  const { me, office, phone, notify } = useStore();
   const [ready, check] = useReadiness();
   const [busy, run] = useBusy();
 
@@ -37,6 +38,9 @@ export default function AutoPunch() {
   }
   if (!ready) return <Screen><T soft>Checking your phone…</T></Screen>;
 
+  // Permissions are only worth asking for on the phone that may punch.
+  if (phone !== 'this') return <Screen><PhoneNotice /></Screen>;
+
   const allSet = isOn(ready);
 
   const turnOnLocation = () =>
@@ -44,7 +48,7 @@ export default function AutoPunch() {
       const ok = await askLocationAlways();
       if (!ok) notify('Choose “Allow all the time” to punch automatically', true);
       else {
-        const problem = await syncAutoPunch(me.id, office);
+        const problem = await syncAutoPunch(me.id, office, phone);
         if (problem) notify(problem, true);
       }
       check();
@@ -55,7 +59,7 @@ export default function AutoPunch() {
       <View style={{ gap: space.s }}>
         <T soft>
           PunchIn punches you in once you’ve been at {office?.name ?? 'the office'} for 3 minutes, from the time you arrived, and out when you leave,
-          even when the app is closed.
+          even when the app is closed. Each day, confirm your first arrival with your fingerprint or face within 30 minutes.
         </T>
       </View>
 
@@ -75,7 +79,7 @@ export default function AutoPunch() {
               onPress={() =>
                 run(async () => {
                   if (ready.status?.problem?.includes('Location is off')) await turnOnLocationAccuracy();
-                  const problem = await syncAutoPunch(me.id, office);
+                  const problem = await syncAutoPunch(me.id, office, phone);
                   if (problem) notify(problem, true);
                   check();
                 })
@@ -106,7 +110,7 @@ export default function AutoPunch() {
           <Step
             done={ready.notifications}
             title="Notifications"
-            detail="Optional. Tells you when you’re punched automatically"
+            detail="Tells you when to confirm your arrival"
             action="Allow"
             onPress={() => run(async () => { await askNotifications(); check(); })}
           />

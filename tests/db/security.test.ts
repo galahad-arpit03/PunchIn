@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { before, test } from 'node:test';
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -47,8 +48,32 @@ before(async () => {
 // About 30 m and 450 m north of the office at 19, 72.8
 const AT_DESK = { lat: 19.00027, lng: 72.8, accuracy: 20, mocked: false };
 const AWAY = { lat: 19.00405, lng: 72.8, accuracy: 20, mocked: false };
-const punch = (c: SupabaseClient, punch_type: string, punch_source = 'manual', where = AT_DESK) =>
-  call(c, 'punch', { punch_type, punch_source, ...where });
+type Keys = { auto_key: string; punch_key: string };
+const newKeys = (): Keys => ({ auto_key: randomBytes(32).toString('hex'), punch_key: randomBytes(32).toString('hex') });
+/** Registers a phone the way the app does, and remembers it as the one this person punches with. */
+const keysOf = new Map<SupabaseClient, Keys>();
+const register = (c: SupabaseClient, keys: Keys, more = {}) =>
+  call(c, 'register_phone', { ...keys, phone_label: 'Test phone', phone_id: keys.auto_key.slice(0, 16), phone_unlock: 'biometric', ...more });
+async function setUpPhone(c: SupabaseClient) {
+  const keys = newKeys();
+  await register(c, keys);
+  keysOf.set(c, keys);
+  return keys;
+}
+const punch = (c: SupabaseClient, punch_type: string, where: object = AT_DESK, punch_key = keysOf.get(c)?.punch_key ?? 'none') =>
+  call(c, 'punch', { punch_type, punch_key, ...where });
+/** An automatic punch: no login, like the phone in the background. */
+const auto = (keys: Keys, punch_type: string, where: object = AT_DESK, seconds_ago = 0) =>
+  call(client(status.PUBLISHABLE_KEY), 'auto_punch', { device_key: keys.auto_key, punch_type, seconds_ago, ...where });
+/** Changes the local test database directly, to make time pass. */
+const sql = (text: string) =>
+  execFileSync('docker', ['exec', 'supabase_db_punchin-app', 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c', text], { stdio: ['ignore', 'ignore', 'pipe'] });
+async function hire(name: string) {
+  const c = await signUp(name);
+  await call(c, 'join_company', { company_code: code, person_name: name, job_title: '' });
+  await call(boss, 'decide_join', { member: c.uid, approve: true });
+  return c;
+}
 
 test('someone who is not logged in can read and call nothing', async () => {
   const anon = client(status.PUBLISHABLE_KEY);
@@ -74,6 +99,7 @@ test('nobody can approve themselves, and another company’s admin cannot either
   }
   await call(boss, 'decide_join', { member: worker.uid, approve: true });
   assert.equal((await rows(worker, 'members'))[0].status, 'active');
+  await setUpPhone(worker);
 });
 
 test('tables cannot be written directly, even by an admin', async () => {
@@ -85,6 +111,9 @@ test('tables cannot be written directly, even by an admin', async () => {
       c.from('companies').update({ required_minutes: 60 }).neq('name', ''),
       c.from('wfh_days').delete().eq('member_id', worker.uid),
       c.from('corrections').update({ status: 'approved' }).eq('member_id', worker.uid),
+      c.from('wfh_days').update({ status: 'approved' }).eq('member_id', worker.uid),
+      c.from('devices').update({ status: 'active' }).eq('member_id', worker.uid),
+      c.from('punches').update({ review: 'confirmed' }).eq('member_id', worker.uid),
     ];
     for (const attempt of tries) assert.match((await attempt).error?.message ?? 'ALLOWED', /permission denied/);
   }
@@ -94,8 +123,8 @@ test('punches alternate, use server time, and a double tap records once', async 
   await assert.rejects(punch(worker, 'out'), /already punched out/);
   const both = await Promise.allSettled([1, 2].map(() => punch(worker, 'in')));
   assert.equal(both.filter((r) => r.status === 'fulfilled').length, 1);
-  await assert.rejects(punch(worker, 'out', 'corrected'), /Unknown punch/);
-  await punch(worker, 'out', 'auto', AWAY);
+  await assert.rejects(punch(worker, 'sideways'), /Unknown punch/);
+  await auto(keysOf.get(worker)!, 'out', AWAY, 0);
   const list = await rows(worker, 'punches');
   assert.equal(list.length, 2);
   assert.equal(list[0].day, dayFromNow(0));
@@ -105,14 +134,12 @@ test('punches alternate, use server time, and a double tap records once', async 
 });
 
 test('punches need a clear, real position at the office', async () => {
-  await assert.rejects(punch(worker, 'in', 'manual', AWAY), /450 m from the office. Punching works within 100 m/);
-  await assert.rejects(punch(worker, 'in', 'auto', AWAY), /450 m/);
-  await assert.rejects(punch(worker, 'in', 'manual', { ...AT_DESK, accuracy: 76 }), /unclear/);
-  await assert.rejects(punch(worker, 'in', 'manual', { ...AT_DESK, mocked: true }), /fake location/);
-  await assert.rejects(call(worker, 'punch', { punch_type: 'in', punch_source: 'manual', lat: null, lng: null, accuracy: 10, mocked: false }), /location is missing/);
+  await assert.rejects(punch(worker, 'in', AWAY), /450 m from the office. Punching works within 100 m/);
+  await assert.rejects(punch(worker, 'in', { ...AT_DESK, accuracy: 76 }), /unclear/);
+  await assert.rejects(punch(worker, 'in', { ...AT_DESK, mocked: true }), /fake location/);
+  await assert.rejects(punch(worker, 'in', { lat: null, lng: null, accuracy: 10, mocked: false }), /location is missing/);
   await punch(worker, 'in');
-  await assert.rejects(punch(worker, 'out', 'manual', AWAY), /450 m/, 'no punching out by hand from home');
-  await assert.rejects(punch(worker, 'out', 'auto'), /still at the office/);
+  await assert.rejects(punch(worker, 'out', AWAY), /450 m/, 'no punching out by hand from home');
   await punch(worker, 'out');
   assert.equal((await rows(worker, 'punches')).length, 4);
 });
@@ -128,6 +155,25 @@ test('work from home: today and later only', async () => {
   await call(worker, 'set_wfh', { on_day: dayFromNow(1), marked: true });
   await call(worker, 'set_wfh', { on_day: dayFromNow(1), marked: true });
   assert.equal((await rows(boss, 'wfh_days')).length, 1);
+});
+
+test('work from home counts only after the right admin approves it', async () => {
+  const day = dayFromNow(1);
+  const status = async () => (await rows(worker, 'wfh_days'))[0]?.status;
+  const decide = (c: SupabaseClient, approve: boolean) => call(c, 'decide_wfh', { member: worker.uid, on_day: day, approve });
+  assert.equal(await status(), 'pending');
+  for (const c of [worker, rival]) await assert.rejects(decide(c, true));
+  await decide(boss, false);
+  assert.equal(await status(), 'rejected');
+  await call(worker, 'set_wfh', { on_day: day, marked: true });
+  assert.equal(await status(), 'pending', 'asking again after a refusal');
+  await decide(boss, true);
+  await assert.rejects(decide(boss, false), /no longer waiting/);
+  await call(worker, 'set_wfh', { on_day: day, marked: true });
+  assert.equal(await status(), 'approved', 'asking again keeps the approval');
+  await call(worker, 'set_wfh', { on_day: day, marked: false });
+  await call(worker, 'set_wfh', { on_day: day, marked: true });
+  assert.equal(await status(), 'pending', 'an approval can’t be reused after removing the day');
 });
 
 test('a correction changes attendance only after the right admin approves it', async () => {
@@ -186,16 +232,13 @@ test('a declined person can try again', async () => {
   assert.equal((await rows(c, 'members')).length, 0);
 });
 
-test('automatic punches: the device key proves who it is, and the uptime clock sets the time', async () => {
-  const walker = await signUp('walker');
-  await call(walker, 'join_company', { company_code: code, person_name: 'Walker', job_title: '' });
-  await call(boss, 'decide_join', { member: walker.uid, approve: true });
-  const key = await call(walker, 'register_device');
-  const phone = client(status.PUBLISHABLE_KEY); // no login, like the phone in the background
-  const auto = (punch_type: string, where = AT_DESK, seconds_ago = 60, device_key = key) =>
-    call(phone, 'auto_punch', { device_key, punch_type, seconds_ago, ...where });
+test('automatic punches: the phone’s key proves who it is, and the uptime clock sets the time', async () => {
+  const walker = await hire('walker');
+  const keys = await setUpPhone(walker);
+  const phone = client(status.PUBLISHABLE_KEY);
 
-  await assert.rejects(auto('in', AT_DESK, 60, 'wrong'), /unknown device/);
+  await assert.rejects(auto({ ...keys, auto_key: 'wrong' }, 'in'), /unknown device/);
+  await assert.rejects(auto({ ...keys, auto_key: keys.punch_key }, 'in'), /unknown device/, 'the two keys are not interchangeable');
   // The phone retries on 5xx, so refusals that can never succeed must come back as 4xx.
   const httpStatus = async (device_key: string, where = AT_DESK) =>
     (await fetch(`${URL}/rest/v1/rpc/auto_punch`, {
@@ -204,28 +247,123 @@ test('automatic punches: the device key proves who it is, and the uptime clock s
       body: JSON.stringify({ device_key, punch_type: 'in', seconds_ago: 0, ...where }),
     })).status;
   assert.equal(await httpStatus('wrong'), 403);
-  assert.equal(await httpStatus(key, AWAY), 400);
-  await assert.rejects(auto('in', AWAY), /not at the office/);
-  await assert.rejects(auto('in', { ...AT_DESK, mocked: true }), /fake location/);
-  await assert.rejects(auto('in', { ...AT_DESK, accuracy: 151 }), /unclear/);
-  await assert.rejects(auto('in', AT_DESK, 13 * 3600), /too old/);
-  assert.equal(await auto('in', { ...AT_DESK, accuracy: 120 }, 600), 'saved');
-  assert.equal(await auto('in'), 'skipped: already in');
-  await assert.rejects(auto('out'), /still at the office/);
-  assert.equal(await auto('out', AWAY, 900), 'skipped: a later punch exists', 'an older event never goes after a newer one');
-  assert.equal(await auto('out', AWAY, 30), 'saved');
+  assert.equal(await httpStatus(keys.auto_key, AWAY), 400);
+  await assert.rejects(auto(keys, 'in', AWAY), /not at the office/);
+  await assert.rejects(auto(keys, 'in', { ...AT_DESK, mocked: true }), /fake location/);
+  await assert.rejects(auto(keys, 'in', { ...AT_DESK, accuracy: 151 }), /unclear/);
+  await assert.rejects(auto(keys, 'in', AT_DESK, 13 * 3600), /too old/);
+  assert.equal(await auto(keys, 'in', { ...AT_DESK, accuracy: 120 }, 600), 'confirm');
+  assert.equal(await auto(keys, 'in', AT_DESK, 60), 'skipped: already in');
+  await assert.rejects(auto(keys, 'out'), /still at the office/);
+  assert.equal(await auto(keys, 'out', AWAY, 900), 'skipped: a later punch exists', 'an older event never goes after a newer one');
+  assert.equal(await auto(keys, 'out', AWAY, 30), 'saved');
   const list = await rows(walker, 'punches');
   assert.deepEqual(list.map((p) => `${p.type}:${p.source}`), ['in:auto', 'out:auto']);
   assert.ok(Math.abs(Date.now() - 600_000 - Date.parse(list[0].at)) < 30_000, 'time comes from seconds_ago');
-  assert.equal((await rows(boss, 'punches')).filter((p) => p.member_id === walker.uid).length, 2);
 
   // The key can't be used to read anything, and other functions still need a login.
   for (const t of ['punches', 'devices']) await assert.rejects(rows(phone, t), /permission denied/);
-  await assert.rejects(call(phone, 'register_device'), /permission denied/);
+  await assert.rejects(register(phone, newKeys()), /permission denied/);
+  await assert.rejects(call(phone, 'confirm_arrival', { punch_key: keys.punch_key }), /permission denied/);
+});
 
-  // A new phone replaces the old one, and logging out forgets the key.
-  const second = await call(walker, 'register_device');
-  await assert.rejects(auto('in'), /unknown device/);
-  await call(walker, 'forget_device', { device_key: second });
-  await assert.rejects(auto('in', AT_DESK, 60, second), /unknown device/);
+const phonesOf = async (c: SupabaseClient, uid: string) => {
+  const { data, error } = await c.from('devices').select('id, member_id, status, unlock, label, same_phone, shared_with').eq('member_id', uid).in('status', ['active', 'pending']).order('created_at');
+  assert.ifError(error);
+  return data as { id: string; status: string; same_phone: boolean; shared_with: string | null }[];
+};
+
+test('punches come from one phone, and only the admin can move someone to another', async () => {
+  const ana = await hire('ana');
+  await assert.rejects(punch(ana, 'in'), /isn’t your registered phone/, 'no phone yet');
+  const first = await setUpPhone(ana);
+  await punch(ana, 'in');
+
+  // A colleague with Ana's password, on another phone.
+  const second = newKeys();
+  const id = await register(ana, second);
+  assert.equal(await register(ana, second), id, 'sending the same keys again changes nothing');
+  await assert.rejects(punch(ana, 'out', AT_DESK, second.punch_key), /isn’t your registered phone/);
+  await assert.rejects(punch(ana, 'out', AT_DESK, first.auto_key), /isn’t your registered phone/, 'the background key can’t punch by hand');
+  await assert.rejects(auto(second, 'out', AWAY), /unknown device/);
+  await punch(ana, 'out');
+  for (const c of [ana, rival]) await assert.rejects(call(c, 'decide_phone', { phone: id, approve: true }));
+  assert.deepEqual((await phonesOf(boss, ana.uid)).map((p) => p.status), ['active', 'pending']);
+
+  await call(boss, 'decide_phone', { phone: id, approve: false });
+  await assert.rejects(punch(ana, 'in', AT_DESK, second.punch_key), /isn’t your registered phone/);
+
+  const third = newKeys();
+  await call(boss, 'decide_phone', { phone: await register(ana, third), approve: true });
+  await punch(ana, 'in', AT_DESK, third.punch_key);
+  await assert.rejects(punch(ana, 'out'), /isn’t your registered phone/, 'the old phone stops');
+  await assert.rejects(auto(first, 'out', AWAY), /unknown device/);
+  assert.equal((await phonesOf(boss, ana.uid)).length, 1);
+
+  // Somebody else's key is worthless with a different login.
+  await assert.rejects(punch(worker, 'in', AT_DESK, third.punch_key), /isn’t your registered phone/);
+});
+
+test('the admin sees when a phone is shared or only set up again, and nobody sees the keys', async () => {
+  const [bo, cy] = [await hire('bo'), await hire('cy')];
+  await register(bo, newKeys(), { phone_id: 'shared-phone' });
+  await register(cy, newKeys(), { phone_id: 'shared-phone' });
+  const [asked] = await phonesOf(boss, cy.uid);
+  assert.deepEqual([asked.status, asked.shared_with], ['pending', bo.uid], 'a first phone that a colleague uses needs the admin');
+  await register(bo, newKeys(), { phone_id: 'shared-phone' });
+  assert.equal((await phonesOf(boss, bo.uid))[1].same_phone, true);
+
+  assert.equal((await phonesOf(bo, cy.uid)).length, 0);
+  assert.equal((await phonesOf(rival, bo.uid)).length, 0);
+  for (const column of ['key_hash', 'punch_hash', 'android_id']) {
+    assert.match((await boss.from('devices').select(column)).error?.message ?? 'ALLOWED', /permission denied/, column);
+  }
+  await assert.rejects(register(bo, newKeys(), { phone_id: ' ' }), /couldn’t be set up/);
+  await assert.rejects(register(bo, { auto_key: 'short', punch_key: 'short2' }), /couldn’t be set up/);
+});
+
+test('PIN works only while the admin allows it', async () => {
+  const dee = await hire('dee');
+  const keys = newKeys();
+  const allow = (c: SupabaseClient, allowed: boolean) => call(c, 'set_pin_allowed', { member: dee.uid, allowed });
+  await assert.rejects(register(dee, keys, { phone_unlock: 'pin' }), /Ask your admin to allow PIN/);
+  await assert.rejects(allow(dee, true), /Only an admin/);
+  await assert.rejects(allow(rival, true), /isn’t in your company/);
+  await allow(boss, true);
+  await register(dee, keys, { phone_unlock: 'pin' });
+  await punch(dee, 'in', AT_DESK, keys.punch_key);
+  await allow(boss, false);
+  await assert.rejects(punch(dee, 'out', AT_DESK, keys.punch_key), /PIN is no longer allowed/);
+});
+
+test('an automatic arrival is confirmed in time, or the admin decides', async () => {
+  const eve = await hire('eve');
+  const keys = await setUpPhone(eve);
+  const review = async () => (await rows(eve, 'punches')).sort((a, b) => a.at.localeCompare(b.at)).map((p) => p.review);
+  const confirm = (punch_key: string) => call(eve, 'confirm_arrival', { punch_key });
+
+  assert.equal(await auto(keys, 'in', AT_DESK, 3000), 'confirm');
+  const [arrival] = await rows(eve, 'punches');
+  assert.ok(Math.abs(Date.parse(arrival.confirm_by) - Date.now() - 30 * 60_000) < 30_000, 'half an hour from when the phone is told');
+  await assert.rejects(confirm(newKeys().punch_key), /isn’t your registered phone/);
+  await assert.rejects(confirm(keys.auto_key), /isn’t your registered phone/);
+  await assert.rejects(call(boss, 'decide_arrival', { arrival: arrival.id, approve: false }), /isn’t waiting for you/, 'not before the half hour is over');
+  await confirm(keys.punch_key);
+  assert.deepEqual(await review(), ['confirmed']);
+  // Back from lunch: no second question.
+  assert.equal(await auto(keys, 'out', AWAY, 2000), 'saved');
+  assert.equal(await auto(keys, 'in', AT_DESK, 1000), 'saved');
+
+  // Somebody who never confirms.
+  const fay = await hire('fay');
+  const hers = await setUpPhone(fay);
+  await auto(hers, 'in', AT_DESK, 60);
+  sql(`update public.punches set confirm_by = now() - interval '1 second' where member_id = '${fay.uid}'`);
+  const id = (await rows(fay, 'punches'))[0].id;
+  await assert.rejects(call(fay, 'confirm_arrival', { punch_key: hers.punch_key }), /time to confirm has passed/);
+  for (const c of [fay, rival]) await assert.rejects(call(c, 'decide_arrival', { arrival: id, approve: true }));
+  await call(boss, 'decide_arrival', { arrival: id, approve: false });
+  assert.equal((await rows(fay, 'punches'))[0].review, 'rejected');
+  await assert.rejects(punch(fay, 'out'), /already punched out/, 'a rejected arrival doesn’t count as being in');
+  await punch(fay, 'in');
 });

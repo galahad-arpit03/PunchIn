@@ -7,10 +7,11 @@ import { isOn, autoPunchAvailable, useReadiness } from '@/lib/autopunch';
 import { space } from '@/lib/theme';
 
 export default function Profile() {
-  const { me, company, office, corrections, reload, logOut } = useStore();
+  const { me, company, office, phones, corrections, wfhDays, reload, logOut } = useStore();
   const [ready] = useReadiness();
   const auto = !autoPunchAvailable ? 'Not in Expo Go' : isOn(ready) ? 'On' : 'Set up';
-  const pending = corrections.filter((c) => c.employeeId === me.id && c.status === 'pending').length;
+  const pending = [...corrections, ...wfhDays].filter((r) => r.employeeId === me.id && r.status === 'pending').length;
+  const registered = phones.find((p) => p.memberId === me.id && p.status === 'active');
   return (
     <Screen top onRefresh={reload}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
@@ -23,6 +24,7 @@ export default function Profile() {
       <Group>
         <Row first title="Company" value={company.name} />
         <Row title="Office" value={office?.name ?? 'Not set yet'} />
+        <Row title="Registered phone" value={registered?.label ?? 'Not set up yet'} />
       </Group>
       <Group>
         <Row first title="Automatic punching" value={auto} onPress={() => router.push('/auto-punch')} />

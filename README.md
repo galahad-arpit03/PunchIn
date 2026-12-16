@@ -26,16 +26,16 @@ PunchIn uses the phone's location, so there are no card readers, fingerprint mac
 **Employees**
 
 - Automatic punch-in and punch-out, even when the app is closed
-- Manual punching when near the office
+- Manual punching when near the office, with a fingerprint or face check
 - A Today screen that shows progress by colour: grey before the first punch, yellow while working, red if punched out early, green once the day is full
 - A month calendar of full days, half days, work from home, incomplete days and absences
-- One tap to mark a work from home day
+- One tap to ask for a work from home day
 - Correction requests for a missed punch
 
 **Admins**
 
 - A live list of who is in, who has left, who is working from home and who isn't in
-- Approval for new employees and correction requests
+- Approval for new employees, corrections, work from home days, phone changes and arrivals nobody confirmed
 - A monthly report, and each person's calendar
 - Office coordinates, zone sizes, full-day hours and weekly days off
 
@@ -54,6 +54,12 @@ The gap between them stops small GPS errors at the edge from punching people in 
 
 Android watches the circles through Google Play services, so PunchIn doesn't keep GPS running itself. If the phone is offline, the punch waits and is sent on reconnecting, with the time it happened. Watching resumes after a restart or an app update.
 
+### Who is punching
+
+- **One phone each.** The first phone a person sets up becomes their registered phone, and only it can punch. Moving to another phone, reinstalling the app or adding a new fingerprint needs the admin's approval. So does a first phone that a colleague already uses.
+- **Punching by hand** asks for a fingerprint or face. The admin can allow a PIN for someone whose phone has neither.
+- **The first automatic arrival of the day** has to be confirmed with a fingerprint or face within 30 minutes. After that the admin approves or rejects it. It counts unless it's rejected.
+
 ### Counting the day
 
 The day's total is the **last punch-out minus the first punch-in**. Breaks are not deducted.
@@ -63,7 +69,7 @@ The day's total is the **last punch-out minus the first punch-in**. Breaks are n
 | Full day | 9 hours or more (the admin can change this) |
 | Half day | Less than a full day |
 | Incomplete | Punched in, but never punched out |
-| Work from home | Marked by the employee; overrides punches for that day |
+| Work from home | Asked for by the employee and approved by the admin; overrides punches for that day |
 | Absent | A working day with no punches |
 
 ### Architecture
@@ -72,7 +78,7 @@ The day's total is the **last punch-out minus the first punch-in**. Breaks are n
 flowchart LR
   A[PunchIn app<br>React Native, Expo] -->|login session| S[(Supabase<br>Postgres and Auth)]
   G[Android geofencing<br>Google Play services] -->|arrive or leave| Q[Offline queue<br>WorkManager]
-  Q -->|device key| S
+  Q -->|phone's auto key| S
 ```
 
 Automatic punches are sent by native Kotlin code, which is why they work while the app is closed.
@@ -149,6 +155,10 @@ PUNCHIN_KEY_PASSWORD=your-password
 
 Back up the keystore and password. Updates must be signed with the same key, or everyone has to uninstall the app first. Raise `versionCode` in `app.json` for each release.
 
+### Updating an existing installation
+
+Migration `20261214120000` ties punching to one registered phone, and apps built before it can't punch afterwards. Build and hand out the new app first, then run `npx supabase db push --remote` when nobody is punching. Everyone has to install the update and tap **Set up this phone** once. Attendance already recorded, and work from home days already marked, stay as they are.
+
 ## Using the app
 
 ### Admin
@@ -161,11 +171,12 @@ Back up the keystore and password. Updates must be signed with the same key, or 
 ### Employee
 
 1. Choose **Join with a company code** and wait for the admin to approve you.
-2. Open **Profile → Automatic punching** and allow:
+2. On the **Today** screen, tap **Set up this phone**. The phone needs a fingerprint or face unlock that Android rates as strong.
+3. Open **Profile → Automatic punching** and allow:
    - **Location, all the time**, so the phone can notice you arriving and leaving
    - **Unrestricted battery**, so Android doesn't put the app to sleep
-   - **Notifications** (optional), to be told about automatic punches
-3. On Xiaomi, Oppo, Vivo, Realme and OnePlus phones, also turn on **Autostart** for PunchIn in the phone's settings.
+   - **Notifications**, to be told when to confirm your arrival
+4. On Xiaomi, Oppo, Vivo, Realme and OnePlus phones, also turn on **Autostart** for PunchIn in the phone's settings.
 
 ## Privacy and security
 
@@ -173,9 +184,10 @@ Back up the keystore and password. Updates must be signed with the same key, or 
 - **Each company is separate.** Employees can read only their own attendance; admins can read only their own company. Postgres row level security enforces this.
 - **The app can't write to tables directly.** Every change goes through a database function that checks who is asking.
 - **The server checks every punch:** the distance, the GPS accuracy, and whether Android marked the location as fake. It also sets the time, so changing the phone's clock doesn't help with a manual punch.
-- **Automatic punches use a separate device key.** It can only send punches, the server stores only its hash, and logging out or registering another phone cancels it.
+- **Each phone has two keys, and the server stores only their hashes.** One works in the background and can only send automatic punches. The other is needed to punch by hand or confirm an arrival; Android releases it after a fingerprint or face check, and destroys it when a new fingerprint is added.
+- **Logging out doesn't unregister a phone.** Otherwise it would be a way around the admin's approval.
 
-A determined person with a modified phone can still fake a location, so treat PunchIn as a record-keeping tool rather than proof. Continuous background location is sensitive, and workplace monitoring laws differ between countries: tell employees what is recorded, and check what applies to you.
+The fingerprint check happens on the phone, so the server can't prove it took place. A determined person with a modified phone can still skip it or fake a location, and someone can hand over their phone after confirming their arrival. Treat PunchIn as a record-keeping tool rather than proof. Continuous background location is sensitive, and workplace monitoring laws differ between countries: tell employees what is recorded, and check what applies to you.
 
 Anyone who has your APK can create an account and their own separate company in your Supabase project. They can't see your company's data.
 
@@ -196,6 +208,8 @@ Anyone who has your APK can create an account and their own separate company in 
 | Automatic punches don't happen | Open **Profile → Automatic punching** and complete every step. Check Autostart on the phone brands listed above. If you force-stopped the app, open it once. |
 | "Location is off, or Google location accuracy is off" | Tap **Turn on**. Android needs both to watch the office. |
 | Can't punch in at your desk | GPS is weaker indoors. Move near a window, or ask the admin for a larger punch-in area. Less than 100 m is often too small. |
+| "This isn't your registered phone" | Tap **Request phone change**, then ask the admin to approve it under **Requests**. |
+| "Set up this phone again" | A fingerprint or face was added, so Android erased the key. Tap **Set up again** and ask the admin to approve it. |
 | "Too many tries" when signing up | Turn **Confirm email** off in Supabase. |
 | The app stopped connecting | Free Supabase projects are paused after a period without use. Resume yours from the dashboard. |
 
@@ -205,7 +219,7 @@ Anyone who has your APK can create an account and their own separate company in 
 npx expo start
 ```
 
-Expo Go must match the SDK version in `package.json`. Everything except automatic punching works there; that needs the built app.
+Expo Go must match the SDK version in `package.json`. Automatic punching and the fingerprint check need the built app.
 
 ### Project layout
 
@@ -214,6 +228,7 @@ Expo Go must match the SDK version in `package.json`. Everything except automati
 | `src/app` | Screens, using Expo Router |
 | `src/components` | Shared interface components |
 | `src/lib/attendance.ts` | Attendance, distance and punching rules |
+| `src/lib/phone.ts` | This phone's keys and the fingerprint check |
 | `src/lib/autopunch.ts` | Automatic punching setup |
 | `src/data/store.tsx` | Loads data from Supabase and sends changes |
 | `modules/punchin-geofence` | Kotlin module: geofences, offline queue and restart handling |

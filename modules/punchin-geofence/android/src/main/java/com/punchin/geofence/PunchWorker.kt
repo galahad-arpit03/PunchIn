@@ -48,6 +48,9 @@ class PunchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
           val text = if (type == "in") "Punched in automatically at $time" else "Punched out automatically at $time"
           settings.note("event", text)
           Notifier.show(applicationContext, text, if (type == "in") "You’ve reached ${config.office.name}." else "You’ve left ${config.office.name}.")
+        } else if (outcome == "confirm") {
+          settings.note("event", "Punched in automatically at $time. Confirm it on the Today screen")
+          Notifier.show(applicationContext, "Confirm you’re at ${config.office.name}", "Punched in at $time. Open PunchIn within 30 minutes to confirm.")
         }
         Result.success()
       }

@@ -7,7 +7,7 @@ export type GeofenceStatus = {
   lastEvent: string | null;
   lastEventAt: number;
   problem: string | null;
-  /** The server no longer knows this phone's key, e.g. after logging in on another phone. */
+  /** The server no longer knows this phone's key, e.g. after the admin approved another phone. */
   deviceRejected: boolean;
 };
 

@@ -3,21 +3,19 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState, PermissionsAndroid, Platform } from 'react-native';
 
 import Geofence, { type GeofenceStatus } from '../../modules/punchin-geofence/src/PunchinGeofenceModule';
-import { supabase } from './supabase';
+import { readAutoKey, type PhoneState } from './phone';
 import type { Office } from './types';
 
 /*
  * Automatic punching. Android watches two circles around the office and tells the
  * PunchIn app when the phone crosses one, even when the app is closed. The phone then
- * sends the punch itself, using a device key instead of the login session.
+ * sends the punch itself, using its auto key (see phone.ts) instead of the login session.
  */
 
 /** False in Expo Go: only the installed PunchIn app can work in the background. */
 export const autoPunchAvailable = Geofence !== null;
 
 let running: Promise<string | null> | null = null;
-
-const keyName = (memberId: string) => `punchin.deviceKey.${memberId}`;
 
 export type Readiness = {
   location: 'always' | 'while-using' | 'no';
@@ -92,32 +90,32 @@ export const askBattery = () => Geofence?.allowBackground();
 
 /**
  * Makes the phone watch the right office for the right person. Safe to call often:
- * nothing changes on the phone unless the office or the device key did.
+ * nothing changes on the phone unless the office or the key did.
  */
-export function syncAutoPunch(memberId: string, office: Office | null) {
-  // One at a time: two at once could each register the phone, and the server keeps only the last key.
-  const next = (running ?? Promise.resolve(null)).catch(() => null).then(() => sync(memberId, office));
+export function syncAutoPunch(memberId: string, office: Office | null, phone: PhoneState) {
+  // One at a time, so an older call can't undo a newer one.
+  const next = (running ?? Promise.resolve(null)).catch(() => null).then(() => sync(memberId, office, phone));
   running = next;
   return next;
 }
 
-async function sync(memberId: string, office: Office | null) {
+async function sync(memberId: string, office: Office | null, phone: PhoneState) {
   if (!Geofence) return null;
-  if (Geofence.status().deviceRejected) localStorage.removeItem(keyName(memberId));
   if (!office) {
     await Geofence.stop();
     return 'No office set yet';
   }
+  if (phone === 'none' || phone === 'other') {
+    await Geofence.stop();
+    return 'Set up this phone on the Today screen first';
+  }
+  // Set up again on the same phone: the old key keeps working until the admin answers.
+  if (phone !== 'this') return phone === 'waiting' ? 'Waiting for your admin to approve this phone' : 'Set up this phone again first';
   const bg = await Location.getBackgroundPermissionsAsync();
   if (bg.status !== 'granted') return 'Location isn’t allowed all the time';
 
-  let deviceKey = localStorage.getItem(keyName(memberId));
-  if (!deviceKey) {
-    const { data, error } = await supabase.rpc('register_device');
-    if (error || !data) return 'Couldn’t register this phone. Check your internet';
-    deviceKey = data;
-    localStorage.setItem(keyName(memberId), deviceKey);
-  }
+  const deviceKey = await readAutoKey(memberId);
+  if (!deviceKey) return 'Set up this phone again first';
   return Geofence.start({
     supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
     apiKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
@@ -126,12 +124,7 @@ async function sync(memberId: string, office: Office | null) {
   });
 }
 
-/** On log out: stop watching, and make the server forget this phone's key. */
-export async function stopAutoPunch(memberId: string | undefined) {
-  if (!Geofence) return;
-  await Geofence.stop();
-  if (!memberId) return;
-  const key = localStorage.getItem(keyName(memberId));
-  localStorage.removeItem(keyName(memberId));
-  if (key) await supabase.rpc('forget_device', { device_key: key });
+/** On log out: stop watching. The phone stays registered to the person. */
+export async function stopAutoPunch() {
+  await Geofence?.stop();
 }

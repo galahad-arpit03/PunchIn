@@ -71,14 +71,14 @@ isOneToOne: false
                   ]
                 },"devices": {
                   Row: {
-                    "company_id": string,"created_at": string,"id": string,"key_hash": string,"last_seen_at": string | null,"member_id": string
+                    "android_id": string | null,"company_id": string,"created_at": string,"id": string,"key_hash": string,"label": string,"last_seen_at": string | null,"member_id": string,"punch_hash": string | null,"same_phone": boolean,"shared_with": string | null,"status": string,"unlock": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "company_id": string,"created_at"?: string,"id"?: string,"key_hash": string,"last_seen_at"?: string | null,"member_id": string
+                    "android_id"?: string | null,"company_id": string,"created_at"?: string,"id"?: string,"key_hash": string,"label"?: string,"last_seen_at"?: string | null,"member_id": string,"punch_hash"?: string | null,"same_phone"?: boolean,"shared_with"?: string | null,"status": string,"unlock"?: string
                   }
                   Update: {
-                    "company_id"?: string,"created_at"?: string,"id"?: string,"key_hash"?: string,"last_seen_at"?: string | null,"member_id"?: string
+                    "android_id"?: string | null,"company_id"?: string,"created_at"?: string,"id"?: string,"key_hash"?: string,"label"?: string,"last_seen_at"?: string | null,"member_id"?: string,"punch_hash"?: string | null,"same_phone"?: boolean,"shared_with"?: string | null,"status"?: string,"unlock"?: string
                   }
                   Relationships: [
                     {
@@ -93,18 +93,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "members"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "devices_shared_with_fkey"
+      columns: ["shared_with"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
     }
                   ]
                 },"members": {
                   Row: {
-                    "company_id": string,"created_at": string,"email": string,"id": string,"name": string,"role": string,"status": string,"title": string
+                    "company_id": string,"created_at": string,"email": string,"id": string,"name": string,"pin_allowed": boolean,"role": string,"status": string,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "company_id": string,"created_at"?: string,"email": string,"id": string,"name": string,"role": string,"status": string,"title"?: string
+                    "company_id": string,"created_at"?: string,"email": string,"id": string,"name": string,"pin_allowed"?: boolean,"role": string,"status": string,"title"?: string
                   }
                   Update: {
-                    "company_id"?: string,"created_at"?: string,"email"?: string,"id"?: string,"name"?: string,"role"?: string,"status"?: string,"title"?: string
+                    "company_id"?: string,"created_at"?: string,"email"?: string,"id"?: string,"name"?: string,"pin_allowed"?: boolean,"role"?: string,"status"?: string,"title"?: string
                   }
                   Relationships: [
                     {
@@ -137,14 +143,14 @@ isOneToOne: true
                   ]
                 },"punches": {
                   Row: {
-                    "accuracy_m": number | null,"at": string,"company_id": string,"day": string,"device_id": string | null,"distance_m": number | null,"id": string,"member_id": string,"source": string,"type": string
+                    "accuracy_m": number | null,"at": string,"company_id": string,"confirm_by": string | null,"day": string,"device_id": string | null,"distance_m": number | null,"id": string,"member_id": string,"review": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"source": string,"type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accuracy_m"?: number | null,"at"?: string,"company_id": string,"day": string,"device_id"?: string | null,"distance_m"?: number | null,"id"?: string,"member_id": string,"source": string,"type": string
+                    "accuracy_m"?: number | null,"at"?: string,"company_id": string,"confirm_by"?: string | null,"day": string,"device_id"?: string | null,"distance_m"?: number | null,"id"?: string,"member_id": string,"review"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"source": string,"type": string
                   }
                   Update: {
-                    "accuracy_m"?: number | null,"at"?: string,"company_id"?: string,"day"?: string,"device_id"?: string | null,"distance_m"?: number | null,"id"?: string,"member_id"?: string,"source"?: string,"type"?: string
+                    "accuracy_m"?: number | null,"at"?: string,"company_id"?: string,"confirm_by"?: string | null,"day"?: string,"device_id"?: string | null,"distance_m"?: number | null,"id"?: string,"member_id"?: string,"review"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"source"?: string,"type"?: string
                   }
                   Relationships: [
                     {
@@ -165,18 +171,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "members"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "punches_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
     }
                   ]
                 },"wfh_days": {
                   Row: {
-                    "company_id": string,"created_at": string,"day": string,"member_id": string
+                    "company_id": string,"created_at": string,"day": string,"decided_at": string | null,"decided_by": string | null,"member_id": string,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "company_id": string,"created_at"?: string,"day": string,"member_id": string
+                    "company_id": string,"created_at"?: string,"day": string,"decided_at"?: string | null,"decided_by"?: string | null,"member_id": string,"status"?: string
                   }
                   Update: {
-                    "company_id"?: string,"created_at"?: string,"day"?: string,"member_id"?: string
+                    "company_id"?: string,"created_at"?: string,"day"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"member_id"?: string,"status"?: string
                   }
                   Relationships: [
                     {
@@ -184,6 +196,12 @@ isOneToOne: false
       columns: ["company_id"]
 isOneToOne: false
       referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "wfh_days_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "wfh_days_member_id_fkey"
@@ -205,8 +223,14 @@ isOneToOne: false
 "cancel_join":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"confirm_arrival":
+{ Args: { "punch_key": string }; Returns: undefined
+                           },
 "create_company":
 { Args: { "company_name": string,"person_name": string }; Returns: undefined
+                           },
+"decide_arrival":
+{ Args: { "approve": boolean,"arrival": string }; Returns: undefined
                            },
 "decide_correction":
 { Args: { "approve": boolean,"correction": string }; Returns: undefined
@@ -214,22 +238,29 @@ isOneToOne: false
 "decide_join":
 { Args: { "approve": boolean,"member": string }; Returns: undefined
                            },
-"forget_device":
-{ Args: { "device_key": string }; Returns: undefined
+"decide_phone":
+{ Args: { "approve": boolean,"phone": string }; Returns: undefined
+                           },
+"decide_wfh":
+{ Args: { "approve": boolean,"member": string,"on_day": string }; Returns: undefined
                            },
 "join_company":
 { Args: { "company_code": string,"job_title": string,"person_name": string }; Returns: undefined
                            },
 "punch":
-{ Args: { "accuracy": number,"lat": number,"lng": number,"mocked": boolean,"punch_source": string,"punch_type": string }; Returns: {
+{ Args: { "accuracy": number,"lat": number,"lng": number,"mocked": boolean,"punch_key": string,"punch_type": string }; Returns: {
               "accuracy_m": number | null,
 "at": string,
 "company_id": string,
+"confirm_by": string | null,
 "day": string,
 "device_id": string | null,
 "distance_m": number | null,
 "id": string,
 "member_id": string,
+"review": string | null,
+"reviewed_at": string | null,
+"reviewed_by": string | null,
 "source": string,
 "type": string
             }
@@ -239,8 +270,8 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
-"register_device":
-{ Args: Record<PropertyKey, never>; Returns: string
+"register_phone":
+{ Args: { "auto_key": string,"phone_id": string,"phone_label": string,"phone_unlock": string,"punch_key": string }; Returns: string
                            },
 "request_correction":
 { Args: { "at_time": string,"on_day": string,"punch_type": string,"why": string }; Returns: undefined
@@ -253,6 +284,9 @@ isOneToOne: false
                            },
 "server_time":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"set_pin_allowed":
+{ Args: { "allowed": boolean,"member": string }; Returns: undefined
                            },
 "set_wfh":
 { Args: { "marked": boolean,"on_day": string }; Returns: undefined

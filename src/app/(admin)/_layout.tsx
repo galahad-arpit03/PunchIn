@@ -8,8 +8,7 @@ import { color, font } from '@/lib/theme';
 export const unstable_settings = { anchor: 'overview' };
 
 export default function AdminTabs() {
-  const { corrections, joinRequests } = useStore();
-  const waiting = joinRequests.length + corrections.filter((c) => c.status === 'pending').length;
+  const { waiting } = useStore();
   return (
     <Tabs backBehavior="initialRoute" screenOptions={useTabOptions()}>
       <Tabs.Screen name="overview" options={{ title: 'Today', tabBarIcon: tabIcon('home') }} />
@@ -19,7 +18,7 @@ export default function AdminTabs() {
         options={{
           title: 'Requests',
           tabBarIcon: tabIcon('inbox'),
-          tabBarBadge: waiting || undefined,
+          tabBarBadge: waiting.count || undefined,
           tabBarBadgeStyle: { backgroundColor: color.brand, color: '#FFFFFF', fontFamily: font.semibold, fontSize: 11 },
         }}
       />

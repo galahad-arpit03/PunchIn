@@ -2,10 +2,11 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Switch, View } from 'react-native';
 
+import { PhoneNotice } from '@/components/phone-notice';
 import { Button, Group, Icon, Notice, PageTitle, Row, Screen, T } from '@/components/ui';
 import { Ring } from '@/components/visuals';
 import { useBusy, useStore } from '@/data/store';
-import { checkManualPunch, dayTone, formatDistance, type PunchCheck } from '@/lib/attendance';
+import { checkManualPunch, counted, dayTone, formatDistance, type PunchCheck } from '@/lib/attendance';
 import { formatDuration, formatLongDate, formatTime } from '@/lib/dates';
 import { isOn, autoPunchAvailable, useReadiness } from '@/lib/autopunch';
 import { usePhoneLocation, type LocationState } from '@/lib/location';
@@ -13,13 +14,16 @@ import { color, font, space, tone } from '@/lib/theme';
 import type { Office } from '@/lib/types';
 
 export default function Home() {
-  const { me, now, today, summary, dayPunches, rules, office, punch, notify, isWfh, setWfh, reload } = useStore();
+  const { me, now, today, summary, dayPunches, rules, office, phone, arrivals, punch, confirmArrival, notify, wfhStatus, setWfh, reload } = useStore();
   const [busy, run] = useBusy();
   const day = summary(me.id, today);
   const punches = dayPunches(me.id, today);
   const left = rules.requiredMinutes - day.minutes;
-  const last = punches.at(-1);
+  const last = counted(punches).at(-1);
   const wfh = day.status === 'wfh';
+  const wfhAsked = wfhStatus(me.id, today);
+  const [confirming, runConfirm] = useBusy();
+  const arrival = arrivals.find((a) => a.employeeId === me.id && a.review === 'waiting' && a.confirmBy > now);
   const state = dayTone(day);
   const [ready] = useReadiness();
   const [focused, setFocused] = useState(false);
@@ -30,7 +34,7 @@ export default function Home() {
     }, []),
   );
   // Only watch the position while this screen is open and punching is possible.
-  const location = usePhoneLocation(focused && !wfh && !!office);
+  const location = usePhoneLocation(focused && !wfh && !!office && phone === 'this');
   const check = office && location.state.kind === 'ready' ? checkManualPunch(location.state.fix, office) : null;
 
   /** A fresh reading at the moment of the tap, checked again by the server. */
@@ -48,8 +52,17 @@ export default function Home() {
     <Screen top onRefresh={reload}>
       <PageTitle title={`Hi, ${me.name.split(' ')[0]}`} detail={formatLongDate(now)} />
 
-      {!wfh && office && <LocationNotice state={location.state} location={location} />}
-      {office && autoPunchAvailable && ready && !isOn(ready) && (
+      {arrival && phone === 'this' && (
+        <Notice
+          icon="check-circle"
+          title="Confirm you’re at the office"
+          detail={`Punched in automatically at ${formatTime(arrival.at)}. Confirm by ${formatTime(arrival.confirmBy)}, or your admin decides.`}
+          action={<Button compact label="Confirm" busy={confirming} onPress={() => runConfirm(confirmArrival)} style={{ alignSelf: 'flex-start', marginTop: space.s }} />}
+        />
+      )}
+      <PhoneNotice />
+      {!wfh && office && phone === 'this' && <LocationNotice state={location.state} location={location} />}
+      {office && phone === 'this' && autoPunchAvailable && ready && !isOn(ready) && (
         <Notice
           icon="zap"
           title={ready.status?.problem ? 'Automatic punching stopped' : 'Turn on automatic punching'}
@@ -64,7 +77,7 @@ export default function Home() {
             <>
               <Icon name="home" size={34} tint={tone.wfh.text} />
               <T variant="heading" tint={tone.wfh.text} style={{ marginTop: space.s }}>Working from home</T>
-              <T variant="small" soft>Your admin can see this</T>
+              <T variant="small" soft>Approved by your admin</T>
             </>
           ) : (
             <>
@@ -83,12 +96,14 @@ export default function Home() {
               icon={day.isIn ? 'log-out' : 'log-in'}
               tone={state}
               busy={busy}
-              disabled={!check?.ok}
+              disabled={!check?.ok || phone !== 'this'}
               onPress={() => run(punchHere)}
             />
             <T variant="small" soft center>
               {!office
                 ? 'Your admin hasn’t set the office location yet.'
+                : phone !== 'this'
+                  ? 'You can’t punch from this phone yet.'
                 : location.state.kind === 'checking'
                   ? 'Finding your location…'
                   : check && (check.ok ? `You’re at ${office.name}` : explain(check, office))}
@@ -101,13 +116,14 @@ export default function Home() {
         <Row
           first
           title="Work from home today"
+          detail={wfhAsked === 'pending' ? 'Waiting for your admin' : wfhAsked === 'rejected' ? 'Not approved by your admin' : undefined}
           right={
             <Switch
               accessibilityLabel="Work from home today"
-              value={isWfh(me.id, today)}
+              value={wfhAsked === 'pending' || wfh}
               onValueChange={(on) => void setWfh(today, on)}
               trackColor={{ false: '#C9D4D0', true: '#9DBDE8' }}
-              thumbColor={isWfh(me.id, today) ? color.wfh : '#FFFFFF'}
+              thumbColor={wfhAsked === 'pending' || wfh ? color.wfh : '#FFFFFF'}
             />
           }
         />

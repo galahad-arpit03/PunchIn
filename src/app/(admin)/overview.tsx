@@ -18,7 +18,7 @@ function describe(presence: Presence, day: DaySummary) {
 }
 
 export default function Overview() {
-  const { company, now, today, employees, summary, corrections, office, reload } = useStore();
+  const { company, now, today, employees, summary, waiting, office, reload } = useStore();
   const [tab, setTab] = useState<Presence>('in');
   const people = employees.map((e) => {
     const day = summary(e.id, today);
@@ -27,7 +27,6 @@ export default function Overview() {
   });
   const count = (p: Presence) => people.filter((x) => x.presence === p).length;
   const shown = people.filter((p) => p.presence === tab);
-  const pending = corrections.filter((c) => c.status === 'pending').length;
 
   return (
     <Screen top onRefresh={reload}>
@@ -74,7 +73,7 @@ export default function Overview() {
         )}
       </View></>}
       <Group>
-        <Row first title="Corrections to review" value={pending ? String(pending) : 'None'} onPress={() => router.navigate('/requests')} />
+        <Row first title="Requests to review" value={waiting.count ? String(waiting.count) : 'None'} onPress={() => router.navigate('/requests')} />
         <Row title="Monthly report" onPress={() => router.push('/report')} />
       </Group>
     </Screen>

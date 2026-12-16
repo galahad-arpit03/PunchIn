@@ -1,7 +1,30 @@
 export type PunchType = 'in' | 'out';
 export type PunchSource = 'auto' | 'manual' | 'corrected';
 
-export type Punch = { id: string; type: PunchType; at: number; source: PunchSource };
+/** An automatic arrival waits for the person to confirm it. After `confirmBy` only the admin can decide. */
+export type Review = 'waiting' | 'confirmed' | 'approved' | 'rejected';
+
+export type Punch = { id: string; type: PunchType; at: number; source: PunchSource; review?: Review; confirmBy?: number };
+
+/** An automatic arrival that was, or still is, waiting for a decision. */
+export type Arrival = Punch & { employeeId: string; dayKey: string; review: Review; confirmBy: number };
+
+/** `biometric` is a fingerprint or face. `pin` only where the admin allowed it. */
+export type PhoneUnlock = 'biometric' | 'pin';
+
+export type Phone = {
+  id: string;
+  memberId: string;
+  status: 'pending' | 'active';
+  unlock: PhoneUnlock;
+  label: string;
+  /** The person's current phone, set up again. */
+  samePhone: boolean;
+  /** A colleague who already punches with this phone. */
+  sharedWith: string | null;
+};
+
+export type WfhDay = { employeeId: string; dayKey: string; status: 'pending' | 'approved' | 'rejected' };
 
 export type Office = {
   name: string;
@@ -28,6 +51,8 @@ export type Member = {
   status: 'pending' | 'active';
   /** Day they joined. Earlier days are not counted as absent. */
   joined: string;
+  /** May punch with the phone's PIN, because the phone has no fingerprint or face unlock. */
+  pinAllowed: boolean;
 };
 
 export type DayStatus = 'full' | 'half' | 'incomplete' | 'absent' | 'wfh' | 'off' | 'ongoing' | 'upcoming' | 'before';

@@ -10,17 +10,17 @@ import { syncAutoPunch } from '@/lib/autopunch';
 export const unstable_settings = { anchor: 'home' };
 
 export default function EmployeeTabs() {
-  const { me, office } = useStore();
+  const { me, office, phone } = useStore();
   const officeKey = office && `${office.latitude},${office.longitude},${office.punchRadius},${office.exitRadius},${office.name}`;
-  // Whenever the office changes, or the app opens, make sure the phone watches the right place.
+  // Whenever the office or the registered phone changes, or the app opens, make sure the phone watches the right place.
   useEffect(() => {
-    const sync = () => void syncAutoPunch(me.id, office).catch(() => undefined);
+    const sync = () => void syncAutoPunch(me.id, office, phone).catch(() => undefined);
     sync();
     // Also on coming back, e.g. after turning location on in settings. Cheap when nothing changed.
     const sub = AppState.addEventListener('change', (s) => s === 'active' && sync());
     return () => sub.remove();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- officeKey stands for office
-  }, [me.id, officeKey]);
+  }, [me.id, officeKey, phone]);
   return (
     <Tabs backBehavior="initialRoute" screenOptions={useTabOptions()}>
       <Tabs.Screen name="home" options={{ title: 'Today', tabBarIcon: tabIcon('clock') }} />

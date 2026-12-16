@@ -2,6 +2,9 @@ import type { DaySummary, Office, Punch, PunchType, Rules } from './types.ts';
 
 const MINUTE = 60_000;
 
+/** Punches that count. One the admin rejected stays in the timeline only. */
+export const counted = (punches: Punch[]) => punches.filter((p) => p.review !== 'rejected');
+
 /**
  * The attendance rule: last punch-out minus first punch-in. Breaks are not deducted.
  * Punches in between (lunch, errands) are kept in the timeline but do not change the total.
@@ -14,7 +17,7 @@ export function summarizeDay(
   day: { weekday: number; when: 'past' | 'today' | 'future'; wfh?: boolean },
   now: number,
 ): DaySummary {
-  const sorted = [...punches].sort((a, b) => a.at - b.at);
+  const sorted = counted(punches).sort((a, b) => a.at - b.at);
   const firstIn = sorted.find((p) => p.type === 'in')?.at;
   const last = sorted[sorted.length - 1];
   const isIn = day.when === 'today' && last?.type === 'in';

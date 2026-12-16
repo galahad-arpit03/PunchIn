@@ -2,7 +2,7 @@
   "expo": {
     "name": "PunchIn",
     "slug": "punchin",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -15,7 +15,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.punchin.app",
-      "versionCode": 1,
+      "versionCode": 2,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -46,7 +46,8 @@
           "isAndroidForegroundServiceEnabled": false
         }
       ],
-      "./plugins/with-release-signing.js"
+      "./plugins/with-release-signing.js",
+      "expo-secure-store"
     ],
     "scheme": "punchin",
     "platforms": [

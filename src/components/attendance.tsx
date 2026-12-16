@@ -6,7 +6,7 @@ import {
   dateFromKey, daysInMonth, formatDuration, formatLongDate, formatTime, monthId, monthName, monthOf, sameMonth, shiftMonth, type Month,
 } from '@/lib/dates';
 import { color, font, radius, space } from '@/lib/theme';
-import type { DayStatus, Punch, PunchSource } from '@/lib/types';
+import type { DayStatus, Punch, PunchSource, Review } from '@/lib/types';
 import { Group, Icon, IconButton, Row, T } from './ui';
 import { StatusMark } from './visuals';
 
@@ -14,6 +14,10 @@ export const statusLabel: Record<DayStatus, string> = {
   full: 'Full day', half: 'Half day', incomplete: 'Incomplete', absent: 'Absent', wfh: 'Work from home', off: 'Weekly off', ongoing: 'In progress', upcoming: 'No punches yet', before: 'Before joining',
 };
 const sourceLabel: Record<PunchSource, string> = { auto: 'Automatic', manual: 'Manual', corrected: 'Corrected' };
+const reviewLabel: Record<Review, string> = {
+  waiting: 'not confirmed', confirmed: 'confirmed', approved: 'approved by admin', rejected: 'rejected, not counted',
+};
+const punchDetail = (p: Punch) => sourceLabel[p.source] + (p.review ? `, ${reviewLabel[p.review]}` : '');
 export const countedStatuses = ['full', 'half', 'wfh', 'incomplete', 'absent'] as const;
 
 export function StatusTag({ status }: { status: DayStatus }) {
@@ -135,7 +139,7 @@ export function Timeline({ punches }: { punches: Punch[] }) {
           first={i === 0}
           left={<Icon name={p.type === 'in' ? 'log-in' : 'log-out'} tint={p.type === 'in' ? color.full : color.inkSoft} />}
           title={p.type === 'in' ? 'Punched in' : 'Punched out'}
-          detail={sourceLabel[p.source]}
+          detail={punchDetail(p)}
           value={formatTime(p.at)}
         />
       ))}
