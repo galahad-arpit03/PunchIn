@@ -163,7 +163,7 @@
         if (target.contains(total)) countUp();
       }
     }, { threshold: 0.2 });
-    for (const part of document.querySelectorAll('.day, .tones, .phones, .rail')) {
+    for (const part of document.querySelectorAll('.perks, .day, .tones, .phones, .rail')) {
       [...part.children].forEach((child, i) => child.style.setProperty('--i', i));
       if (part.getBoundingClientRect().top < innerHeight) continue;
       part.classList.add('wait');
