@@ -195,6 +195,9 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 4px s
 .way li { padding-left: 6px; margin-bottom: 10px; }
 .way li::marker { color: var(--green); font-weight: 600; }
 .way .btn { margin-top: auto; }
+.get-apk { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; margin-top: auto; }
+.get-apk .btn { margin-top: 0; }
+.fine a { white-space: nowrap; }
 .way .note { padding: 14px 18px; border-radius: 14px; background: #fdf3df; color: #6e4700; font-size: 0.9688rem; line-height: 1.5; }
 .code { position: relative; width: 100%; border-radius: 16px; background: var(--ink); color: #e3f3ee; }
 .code pre { padding: 52px 20px 20px; overflow-x: auto; font: 0.8125rem/1.8 ui-monospace, "SF Mono", Menlo, Consolas, monospace; border-radius: 16px; }
@@ -318,7 +321,7 @@ details p { max-width: 62ch; padding-bottom: 22px; color: var(--soft); }
   .phone { border-width: 5px; border-radius: 26px; }
   .phone.low { margin-top: 36px; margin-bottom: 0; }
   .keep, .perks { grid-template-columns: minmax(0, 1fr); }
-  .actions .btn, .way .btn { width: 100%; }
+  .actions .btn, .way .btn, .get-apk .btn { width: 100%; }
 }
 @media (max-width: 360px) {
   .made { padding-left: 0; border-left: 0; }
